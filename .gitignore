@@ -1,0 +1,32 @@
+# macOS
+.DS_Store
+
+# JavaScript dependencies and logs
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# iOS (Xcode and CocoaPods)
+DerivedData/
+xcuserdata/
+*.xcuserstate
+Pods/
+.xcode.env.local
+*.ipa
+*.xcarchive/
+
+# Android (Gradle and Android Studio)
+.gradle/
+.idea/
+.kotlin/
+.cxx/
+local.properties
+*.iml
+*.jks
+*.keystore
+!debug.keystore
+
+# Build output and local Ruby gems
+build/
+vendor/bundle/
