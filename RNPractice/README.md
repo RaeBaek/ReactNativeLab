@@ -1,97 +1,65 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# RNPractice
 
-# Getting Started
+React Native Community CLI로 생성한 첫 실습 앱입니다. TypeScript로 작성한 화면을 네이티브 앱에서 렌더링하는 흐름을 실습합니다.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## 개발 환경
 
-## Step 1: Start Metro
+- Node.js 22.11.0 이상과 npm
+- iOS 실행에 필요한 macOS, Xcode, iOS Simulator 런타임, Ruby와 Bundler
+- Android 실행 시 Android Studio, Android SDK와 에뮬레이터 또는 연결된 기기
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+플랫폼별 설치 방법은 [React Native 개발 환경 설정](https://reactnative.dev/docs/set-up-your-environment)을 참고하세요.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## 시작하기
 
-```sh
-# Using npm
-npm start
+이 문서의 명령은 `RNPractice/`에서 실행합니다. 저장소 루트에 있다면 먼저 `cd RNPractice`로 이동하세요.
 
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
+### 1. 의존성 설치
 
 ```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
+npm ci
 ```
 
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+iOS를 처음 실행하거나 네이티브 의존성이 바뀌었을 때는 CocoaPods 의존성도 설치합니다.
 
 ```sh
 bundle install
+(cd ios && bundle exec pod install)
 ```
 
-Then, and every time you update your native dependencies, run:
+### 2. Metro 시작
+
+Metro는 개발 중 React Native 앱에 JavaScript 번들을 제공하는 개발 서버입니다. 터미널에서 다음 명령을 실행하고 앱을 개발하는 동안 켜 둡니다.
 
 ```sh
-bundle exec pod install
+npm start
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+작업이 끝나면 Metro를 실행한 터미널에서 `Ctrl+C`로 종료합니다.
+
+### 3. 앱 실행
+
+**iOS**는 다른 터미널에서 워크스페이스를 엽니다.
 
 ```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+open ios/RNPractice.xcworkspace
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+Xcode에서 `RNPractice` 스킴과 iPhone Simulator를 선택하고 **⌘R**을 누릅니다. 터미널에서 실행하려면 `npm run ios`를 사용합니다.
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+**Android**는 Android Emulator를 시작하거나 기기를 연결한 뒤 다른 터미널에서 실행합니다. Android Studio에서도 빌드하고 실행할 수 있습니다.
 
-## Step 3: Modify your app
+```sh
+npm run android
+```
 
-Now that you have successfully run the app, let's make changes!
+## 화면 수정
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+`App.tsx`를 수정하고 저장하면 [Fast Refresh](https://reactnative.dev/docs/fast-refresh)가 변경 사항을 실행 중인 앱에 반영합니다. 앱을 다시 로드하려면 React Native 개발자 메뉴에서 **Reload**를 선택하세요.
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+## 문제 해결
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+- 폴더를 이동하거나 이름을 바꾼 뒤 Xcode의 `Generate Specs`에서 이전 경로를 찾는다면, 새 경로에서 `(cd ios && bundle exec pod install)`을 실행하고 새 위치의 `RNPractice.xcworkspace`를 다시 엽니다.
+- 폴더 이동 전에 켜 둔 Metro가 이전 경로의 모듈을 찾는다면, 기존 서버를 종료하고 새 `RNPractice/` 경로에서 `npm start`로 다시 시작합니다.
 
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+다른 실행 문제는 [React Native 문제 해결 가이드](https://reactnative.dev/docs/troubleshooting)를 참고하세요. 기존 네이티브 앱에 React Native를 추가하는 방식은 [기존 앱에 통합하기](https://reactnative.dev/docs/integration-with-existing-apps)에서 볼 수 있습니다.
