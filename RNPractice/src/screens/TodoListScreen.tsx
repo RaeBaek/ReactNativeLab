@@ -1,8 +1,6 @@
 import { useRef, useState } from 'react';
 import {
   FlatList,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -47,10 +45,7 @@ export default function TodoListScreen({ colors }: { colors: AppColors }) {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      style={styles.screen}
-    >
+    <View style={styles.screen}>
       <View style={styles.form}>
         <TextInput
           accessibilityLabel="새 할 일"
@@ -91,6 +86,7 @@ export default function TodoListScreen({ colors }: { colors: AppColors }) {
       </View>
       <FlatList
         data={items}
+        automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         keyExtractor={item => String(item.id)}
         contentContainerStyle={styles.list}
@@ -147,7 +143,7 @@ export default function TodoListScreen({ colors }: { colors: AppColors }) {
           </View>
         )}
       />
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
