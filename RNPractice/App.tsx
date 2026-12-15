@@ -30,7 +30,7 @@ const miniApps = [
   {
     id: 'focus',
     title: '집중 타이머',
-    description: '25분 동안 집중해요.',
+    description: '분과 초를 정해 집중 시간을 재요.',
   },
 ] as const;
 

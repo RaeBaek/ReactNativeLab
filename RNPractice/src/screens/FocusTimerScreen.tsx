@@ -1,24 +1,28 @@
 import { useEffect, useState } from 'react';
 import {
   AppState,
+  Keyboard,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import type { AppColors } from '../theme';
+import FocusTimerRing from './FocusTimerRing';
 
 const SECOND_MS = 1000;
-const FOCUS_DURATION_MS = 25 * 60 * SECOND_MS;
 
 type TimerState = {
+  durationMs: number;
   remainingMs: number;
   deadline: number | null;
 };
 
 const INITIAL_TIMER: TimerState = {
-  remainingMs: FOCUS_DURATION_MS,
+  durationMs: 0,
+  remainingMs: 0,
   deadline: null,
 };
 
@@ -30,7 +34,22 @@ export default function FocusTimerScreen({
   isVisible: boolean;
 }) {
   const [timer, setTimer] = useState(INITIAL_TIMER);
-  const { deadline, remainingMs } = timer;
+  const [minutesInput, setMinutesInput] = useState('00');
+  const [secondsInput, setSecondsInput] = useState('00');
+  const { deadline, durationMs, remainingMs } = timer;
+
+  const enteredSeconds = Number(secondsInput);
+  const enteredDuration =
+    (Number(minutesInput) * 60 + enteredSeconds) * SECOND_MS;
+  const inputError =
+    enteredSeconds > 59 ? '초는 0~59 사이로 입력해 주세요.' : null;
+  const isRunning = deadline !== null;
+  const canStart = durationMs > 0;
+  const canApply =
+    !isRunning && inputError === null && enteredDuration !== durationMs;
+  const remainingFraction = canStart
+    ? Math.min(remainingMs / durationMs, 1)
+    : 0;
 
   useEffect(() => {
     if (!isVisible || deadline === null) {
@@ -44,7 +63,11 @@ export default function FocusTimerScreen({
 
       setTimer(current =>
         current.deadline === endsAt
-          ? { remainingMs: timeLeft, deadline: timeLeft > 0 ? endsAt : null }
+          ? {
+              ...current,
+              remainingMs: timeLeft,
+              deadline: timeLeft > 0 ? endsAt : null,
+            }
           : current,
       );
 
@@ -74,19 +97,46 @@ export default function FocusTimerScreen({
     };
   }, [deadline, isVisible]);
 
+  function applyDuration() {
+    if (!canApply) {
+      return;
+    }
+
+    Keyboard.dismiss();
+    setTimer({
+      durationMs: enteredDuration,
+      remainingMs: enteredDuration,
+      deadline: null,
+    });
+  }
+
+  function resetTimer() {
+    setTimer(current => ({
+      ...current,
+      remainingMs: current.durationMs,
+      deadline: null,
+    }));
+  }
+
   function toggleTimer() {
+    if (!canStart) {
+      return;
+    }
+
+    Keyboard.dismiss();
     const now = Date.now();
 
     setTimer(current => {
       if (current.deadline !== null) {
         return {
+          ...current,
           remainingMs: Math.max(current.deadline - now, 0),
           deadline: null,
         };
       }
 
-      const duration = current.remainingMs || FOCUS_DURATION_MS;
-      return { remainingMs: duration, deadline: now + duration };
+      const duration = current.remainingMs || current.durationMs;
+      return { ...current, remainingMs: duration, deadline: now + duration };
     });
   }
 
@@ -97,22 +147,23 @@ export default function FocusTimerScreen({
     2,
     '0',
   )}`;
-  const isPaused =
-    deadline === null && remainingMs > 0 && remainingMs < FOCUS_DURATION_MS;
-  const primaryLabel =
-    deadline !== null ? '일시정지' : isPaused ? '이어 하기' : '시작';
+  const isPaused = !isRunning && remainingMs > 0 && remainingMs < durationMs;
+  const primaryLabel = isRunning ? '일시정지' : isPaused ? '이어 하기' : '시작';
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
+    <ScrollView
+      automaticallyAdjustKeyboardInsets
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+    >
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
-        <Text
-          accessibilityRole="timer"
+        <FocusTimerRing
+          colors={colors}
+          remainingFraction={remainingFraction}
+          time={time}
           accessibilityLabel={`남은 시간 ${minutes}분 ${seconds}초`}
-          style={[styles.time, { color: colors.text }]}
-        >
-          {time}
-        </Text>
-        {remainingMs === 0 && (
+        />
+        {canStart && remainingMs === 0 && (
           <Text
             accessibilityLiveRegion="polite"
             style={[styles.completed, { color: colors.accent }]}
@@ -124,26 +175,108 @@ export default function FocusTimerScreen({
 
       <Pressable
         accessibilityRole="button"
+        accessibilityState={{ disabled: !canStart }}
+        disabled={!canStart}
         onPress={toggleTimer}
         style={({ pressed }) => [
           styles.button,
-          { backgroundColor: colors.accent },
+          { backgroundColor: canStart ? colors.accent : colors.track },
           pressed && styles.pressed,
         ]}
       >
-        <Text style={[styles.buttonLabel, { color: colors.onAccent }]}>
+        <Text
+          style={[
+            styles.buttonLabel,
+            { color: canStart ? colors.onAccent : colors.muted },
+          ]}
+        >
           {primaryLabel}
         </Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        onPress={() => setTimer(INITIAL_TIMER)}
+        accessibilityState={{ disabled: !canStart }}
+        disabled={!canStart}
+        onPress={resetTimer}
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}
       >
         <Text style={[styles.buttonLabel, { color: colors.muted }]}>
           초기화
         </Text>
       </Pressable>
+
+      <View style={[styles.settings, { backgroundColor: colors.surface }]}>
+        <Text
+          accessibilityRole="header"
+          style={[styles.settingsTitle, { color: colors.text }]}
+        >
+          타이머 설정
+        </Text>
+        <View style={styles.fields}>
+          <View style={styles.field}>
+            <Text style={[styles.fieldLabel, { color: colors.muted }]}>분</Text>
+            <TextInput
+              accessibilityLabel="집중 시간, 분"
+              editable={!isRunning}
+              keyboardType="number-pad"
+              maxLength={2}
+              onChangeText={value =>
+                setMinutesInput(value.replace(/[^0-9]/g, ''))
+              }
+              style={[
+                styles.input,
+                { color: colors.text, backgroundColor: colors.track },
+              ]}
+              value={minutesInput}
+            />
+          </View>
+          <View style={styles.field}>
+            <Text style={[styles.fieldLabel, { color: colors.muted }]}>초</Text>
+            <TextInput
+              accessibilityLabel="집중 시간, 초"
+              editable={!isRunning}
+              keyboardType="number-pad"
+              maxLength={2}
+              onChangeText={value =>
+                setSecondsInput(value.replace(/[^0-9]/g, ''))
+              }
+              style={[
+                styles.input,
+                { color: colors.text, backgroundColor: colors.track },
+              ]}
+              value={secondsInput}
+            />
+          </View>
+        </View>
+        {inputError !== null && (
+          <Text
+            accessibilityLiveRegion="polite"
+            style={[styles.fieldLabel, { color: colors.muted }]}
+          >
+            {inputError}
+          </Text>
+        )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !canApply }}
+          disabled={!canApply}
+          onPress={applyDuration}
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: canApply ? colors.accent : colors.track },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text
+            style={[
+              styles.buttonLabel,
+              { color: canApply ? colors.onAccent : colors.muted },
+            ]}
+          >
+            설정 적용
+          </Text>
+        </Pressable>
+      </View>
     </ScrollView>
   );
 }
@@ -164,11 +297,33 @@ const styles = StyleSheet.create({
     padding: 24,
     borderRadius: 24,
   },
-  time: {
-    fontSize: 56,
-    fontWeight: '700',
+  settings: {
+    gap: 12,
+    padding: 20,
+    borderRadius: 20,
+  },
+  settingsTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  fields: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  field: {
+    flex: 1,
+    gap: 6,
+  },
+  fieldLabel: {
+    fontSize: 15,
+  },
+  input: {
+    minHeight: 48,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 18,
     fontVariant: ['tabular-nums'],
-    textAlign: 'center',
   },
   completed: {
     fontSize: 16,
