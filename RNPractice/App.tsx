@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import FocusTimerScreen from './src/screens/FocusTimerScreen';
 import TodoListScreen from './src/screens/TodoListScreen';
 import WaterIntakeScreen from './src/screens/WaterIntakeScreen';
 import { darkColors, lightColors } from './src/theme';
@@ -25,6 +26,11 @@ const miniApps = [
     id: 'todo',
     title: '할 일 목록',
     description: '할 일을 추가하고 끝낸 항목을 표시해요.',
+  },
+  {
+    id: 'focus',
+    title: '집중 타이머',
+    description: '25분 동안 집중해요.',
   },
 ] as const;
 
@@ -118,6 +124,12 @@ function App() {
         </View>
         <View style={activeApp?.id === 'todo' ? styles.screen : styles.hidden}>
           <TodoListScreen colors={colors} />
+        </View>
+        <View style={activeApp?.id === 'focus' ? styles.screen : styles.hidden}>
+          <FocusTimerScreen
+            colors={colors}
+            isVisible={activeApp?.id === 'focus'}
+          />
         </View>
       </SafeAreaView>
     </SafeAreaProvider>
